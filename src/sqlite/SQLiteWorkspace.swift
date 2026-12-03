@@ -647,7 +647,7 @@ public final class SQLiteWorkspace: Workspace {
         sqlite3_exec(writer.sqlite, "PRAGMA synchronous=FULL", nil, nil, nil)
       }
       sqlite3_exec(writer.sqlite, "PRAGMA auto_vacuum=incremental", nil, nil, nil)
-      sqlite3_exec(writer.sqlite, "PRAGMA incremental_vaccum(2)", nil, nil, nil)
+      sqlite3_exec(writer.sqlite, "PRAGMA incremental_vacuum(2)", nil, nil, nil)
       return writer
     case .serial:
       guard self.writer == nil else { return self.writer }
@@ -667,7 +667,7 @@ public final class SQLiteWorkspace: Workspace {
         sqlite3_exec(writer.sqlite, "PRAGMA synchronous=FULL", nil, nil, nil)
       }
       sqlite3_exec(writer.sqlite, "PRAGMA auto_vacuum=incremental", nil, nil, nil)
-      sqlite3_exec(writer.sqlite, "PRAGMA incremental_vaccum(2)", nil, nil, nil)
+      sqlite3_exec(writer.sqlite, "PRAGMA incremental_vacuum(2)", nil, nil, nil)
       self.writer = writer
       return writer
     }
