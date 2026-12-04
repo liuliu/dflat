@@ -311,15 +311,6 @@ public final class SQLiteWorkspace: Workspace {
   }
 
   public func fetch<Element: Atom>(for ofType: Element.Type) -> QueryBuilder<Element> {
-    guard
-      !(withUnsafeMutablePointer(to: &state.shutdown) {
-        UnsafeAtomic(at: $0).load(ordering: .acquiring)
-      })
-    else {
-      return SQLiteQueryBuilder<Element>(
-        reader: SQLiteConnectionPool.Borrowed(pointee: nil, pool: nil), workspace: self,
-        transactionContext: nil, changesTimestamp: 0)
-    }
     if let txnContext = SQLiteTransactionContext.current {
       precondition(txnContext.contains(ofType: ofType))
       // If we are in a transaction, we cannot have changesTimestamp for fetching. The reason is because this transaction may
@@ -332,6 +323,15 @@ public final class SQLiteWorkspace: Workspace {
       return SQLiteQueryBuilder<Element>(
         reader: txnContext.borrowed, workspace: self, transactionContext: txnContext,
         changesTimestamp: changesTimestamp)
+    }
+    guard
+      !(withUnsafeMutablePointer(to: &state.shutdown) {
+        UnsafeAtomic(at: $0).load(ordering: .acquiring)
+      })
+    else {
+      return SQLiteQueryBuilder<Element>(
+        reader: SQLiteConnectionPool.Borrowed(pointee: nil, pool: nil), workspace: self,
+        transactionContext: nil, changesTimestamp: 0)
     }
     if let snapshot = Self.snapshot {
       return SQLiteQueryBuilder<Element>(
