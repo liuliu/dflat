@@ -62,7 +62,7 @@ final class SQLiteConnectionPool {
       return Borrowed(pointee: connection, pool: self)
     }
     os_unfair_lock_unlock(&lock)
-    let pointee = SQLiteConnection(filePath: filePath, createIfMissing: false, readOnly: true)
+    let pointee = SQLiteConnection(filePath: filePath, createIfMissing: false)
     if pointee == nil {  // This is unusual, but we give out a nil.
       os_unfair_lock_lock(&lock)
       os_unfair_lock_unlock(&lock)

@@ -12,22 +12,22 @@ public final class SQLiteConnection {
   fileprivate var tableIndexStatus = [String: [String: TableIndexStatus]]()
   private var stringPool = [String: OpaquePointer]()
   private var staticPool = [UnsafePointer<UInt8>: OpaquePointer]()
-  init?(filePath: String, createIfMissing: Bool, readOnly: Bool) {
-    // Only 3.22 and above support read-only WAL: https://www.sqlite.org/wal.html#readonly
-    var open = false
-    if readOnly && sqlite3_libversion_number() >= 3_022_000 {
-      let options =
-        createIfMissing ? SQLITE_OPEN_READONLY | SQLITE_OPEN_CREATE : SQLITE_OPEN_READONLY
-      if SQLITE_OK == sqlite3_open_v2(filePath, &sqlite, options, nil) {
-        // If this is OK, we are good.
-        guard sqlite != nil else { return nil }
-        open = true
-      }
-      // Otherwise, continue to try ReadWrite.
-    }
-    if !open {
-      let options =
-        createIfMissing ? SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE : SQLITE_OPEN_READWRITE
+  init?(filePath: String, createIfMissing: Bool) {
+    // Readers open read-write too, without create, so a read still never makes the file. On Apple
+    // platforms, SQLite can take one connection's lock through another connection's descriptor for
+    // the same file. A write lock on a read-only descriptor fails with EBADF, which SQLite reports
+    // as SQLITE_IOERR_LOCK rather than SQLITE_BUSY, so a write to a file in rollback mode (a new
+    // file switching to WAL, or one shut down with .truncate) failed while a read held the lock.
+    let options =
+      createIfMissing ? SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE : SQLITE_OPEN_READWRITE
+    guard SQLITE_OK == sqlite3_open_v2(filePath, &sqlite, options, nil) else { return nil }
+    guard sqlite != nil else { return nil }
+    // SQLite opens read-only when it cannot open read-write, and a file that is not there yet
+    // counts: if a writer creates it between the two attempts, this connection is read-only. The
+    // file exists now, so open it again. A file that cannot be written stays read-only.
+    if sqlite3_db_readonly(sqlite, "main") == 1 {
+      sqlite3_close(sqlite)
+      sqlite = nil
       guard SQLITE_OK == sqlite3_open_v2(filePath, &sqlite, options, nil) else { return nil }
       guard sqlite != nil else { return nil }
     }

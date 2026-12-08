@@ -431,10 +431,73 @@ class ConcurrencyTests: XCTestCase {
     XCTAssertEqual(fetchedResult2[3].name, "name4")
   }
 
+  // Reads in a loop until the write finishes, so the write takes its locks while a read holds the
+  // file.
+  private func writeWhileReading(_ workspace: Workspace, name: String) -> Bool {
+    let done = DispatchSemaphore(value: 0)
+    var succeeded = false
+    workspace.performChanges(
+      [MyGame.Sample.Monster.self],
+      changesHandler: { txnContext in
+        let creationRequest = MyGame.Sample.MonsterChangeRequest.creationRequest()
+        creationRequest.name = name
+        creationRequest.color = .green
+        txnContext.try(submit: creationRequest)
+      }
+    ) { success in
+      succeeded = success
+      done.signal()
+    }
+    while done.wait(timeout: .now()) == .timedOut {
+      _ = workspace.fetch(for: MyGame.Sample.Monster.self).all()
+    }
+    return succeeded
+  }
+
+  func testWriteToNewFileWhileReading() {
+    for _ in 0..<100 {
+      let filePath = NSTemporaryDirectory().appending("\(UUID().uuidString).db")
+      let workspace = SQLiteWorkspace(filePath: filePath, fileProtectionLevel: .noProtection)
+      let succeeded = writeWhileReading(workspace, name: "name1")
+      workspace.shutdown()
+      // Byte 18 of the header is the file format write version: 2 is WAL, 1 is rollback.
+      let version = FileManager.default.contents(atPath: filePath)?[18]
+      for suffix in ["", "-wal", "-shm"] {
+        try? FileManager.default.removeItem(atPath: filePath + suffix)
+      }
+      XCTAssertTrue(succeeded)
+      XCTAssertEqual(version, 2)
+      guard succeeded && version == 2 else { break }
+    }
+  }
+
+  func testWriteToTruncatedFileWhileReading() {
+    for _ in 0..<100 {
+      let filePath = NSTemporaryDirectory().appending("\(UUID().uuidString).db")
+      let first = SQLiteWorkspace(filePath: filePath, fileProtectionLevel: .noProtection)
+      let firstSucceeded = writeWhileReading(first, name: "name1")
+      // This leaves the file in rollback mode.
+      first.shutdown(flags: [.truncate])
+      let workspace = SQLiteWorkspace(filePath: filePath, fileProtectionLevel: .noProtection)
+      let succeeded = writeWhileReading(workspace, name: "name2")
+      let count = workspace.fetch(for: MyGame.Sample.Monster.self).all().count
+      workspace.shutdown()
+      for suffix in ["", "-wal", "-shm"] {
+        try? FileManager.default.removeItem(atPath: filePath + suffix)
+      }
+      XCTAssertTrue(firstSucceeded)
+      XCTAssertTrue(succeeded)
+      XCTAssertEqual(count, 2)
+      guard firstSucceeded && succeeded && count == 2 else { break }
+    }
+  }
+
   static let allTests = [
     ("testConcurrentUpdatesAAB", testConcurrentUpdatesAAB),
     ("testConcurrentUpdatesABB", testConcurrentUpdatesABB),
     ("testConcurrentUpdatesABBAB", testConcurrentUpdatesABBAB),
     ("testSQLiteWriteLock", testSQLiteWriteLock),
+    ("testWriteToNewFileWhileReading", testWriteToNewFileWhileReading),
+    ("testWriteToTruncatedFileWhileReading", testWriteToTruncatedFileWhileReading),
   ]
 }

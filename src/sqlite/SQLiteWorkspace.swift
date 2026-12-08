@@ -635,7 +635,7 @@ public final class SQLiteWorkspace: Workspace {
       Self.setUpFilePathWithProtectionLevel(
         filePath: filePath, fileProtectionLevel: fileProtectionLevel)
       guard
-        let writer = SQLiteConnection(filePath: filePath, createIfMissing: true, readOnly: false)
+        let writer = SQLiteConnection(filePath: filePath, createIfMissing: true)
       else { return nil }
       sqlite3_busy_timeout(writer.sqlite, 30_000)
       sqlite3_exec(writer.sqlite, "PRAGMA trusted_schema=OFF", nil, nil, nil)
@@ -655,7 +655,7 @@ public final class SQLiteWorkspace: Workspace {
       Self.setUpFilePathWithProtectionLevel(
         filePath: filePath, fileProtectionLevel: fileProtectionLevel)
       guard
-        let writer = SQLiteConnection(filePath: filePath, createIfMissing: true, readOnly: false)
+        let writer = SQLiteConnection(filePath: filePath, createIfMissing: true)
       else { return nil }
       sqlite3_busy_timeout(writer.sqlite, 30_000)
       sqlite3_exec(writer.sqlite, "PRAGMA trusted_schema=OFF", nil, nil, nil)

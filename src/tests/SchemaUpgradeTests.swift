@@ -53,7 +53,7 @@ class SchemaUpgradeTests: XCTestCase {
     }
     wait(for: [expectation], timeout: 10.0)
     // Now delete the index, we know the table name.
-    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false, readOnly: false)
+    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false)
     sqlite3_exec(connection?.sqlite!, "DELETE FROM mygame__sample__monster_v1_1__f6", nil, nil, nil)
     let fetchedResult = dflat.fetch(for: MyGame.Sample.Monster.self).where(
       MyGame.Sample.Monster.mana < 100, orderBy: [MyGame.Sample.Monster.mana.ascending])
@@ -96,7 +96,7 @@ class SchemaUpgradeTests: XCTestCase {
     }
     wait(for: [expectation], timeout: 10.0)
     // Now delete the index, we know the table name.
-    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false, readOnly: false)
+    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false)
     sqlite3_exec(
       connection?.sqlite!, "DELETE FROM mygame__sample__monster_v1_1__f6 WHERE rowid >= 3", nil,
       nil, nil
@@ -143,7 +143,7 @@ class SchemaUpgradeTests: XCTestCase {
     }
     wait(for: [expectation], timeout: 10.0)
     // Now delete the index, we know the table name.
-    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false, readOnly: false)
+    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false)
     sqlite3_exec(connection?.sqlite!, "DROP TABLE mygame__sample__monster_v1_1__f6", nil, nil, nil)
     let fetchedResult = dflat.fetch(for: MyGame.Sample.Monster.self).where(
       MyGame.Sample.Monster.mana < 100, orderBy: [MyGame.Sample.Monster.mana.ascending])
@@ -186,7 +186,7 @@ class SchemaUpgradeTests: XCTestCase {
     }
     wait(for: [expectation], timeout: 10.0)
     // Now delete the index, we know the table name.
-    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false, readOnly: false)
+    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false)
     sqlite3_exec(connection?.sqlite!, "DROP TABLE mygame__sample__monster_v1_1__f6", nil, nil, nil)
     dflat = SQLiteWorkspace(filePath: filePath, fileProtectionLevel: .noProtection)
     let fetchedResult = dflat.fetch(for: MyGame.Sample.Monster.self).where(
@@ -253,7 +253,7 @@ class SchemaUpgradeTests: XCTestCase {
     }
     wait(for: [expectation], timeout: 10.0)
     // Now delete the index, we know the table name.
-    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false, readOnly: false)
+    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false)
     sqlite3_exec(connection?.sqlite!, "DELETE FROM mygame__sample__monster_v1_1__f6", nil, nil, nil)
     dflat = SQLiteWorkspace(filePath: filePath, fileProtectionLevel: .noProtection)
     let fetchedResult = dflat.fetch(for: MyGame.Sample.Monster.self).where(
@@ -320,7 +320,7 @@ class SchemaUpgradeTests: XCTestCase {
     }
     wait(for: [expectation], timeout: 10.0)
     // Now delete the index, we know the table name.
-    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false, readOnly: false)
+    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false)
     sqlite3_exec(
       connection?.sqlite!, "DELETE FROM mygame__sample__monster_v1_1__f6 WHERE rowid >= 3", nil,
       nil, nil
@@ -392,7 +392,7 @@ class SchemaUpgradeTests: XCTestCase {
     }
     wait(for: [expectation], timeout: 10.0)
     // Now delete the index, we know the table name.
-    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false, readOnly: false)
+    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false)
     sqlite3_exec(
       connection?.sqlite!,
       "ALTER TABLE mygame__sample__monster_v1_1 RENAME TO mygame__samplev2__monster_v1_1", nil, nil,
@@ -484,7 +484,7 @@ class SchemaUpgradeTests: XCTestCase {
     }
     wait(for: [expectation], timeout: 10.0)
     // Now delete the index, we know the table name.
-    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false, readOnly: false)
+    let connection = SQLiteConnection(filePath: filePath, createIfMissing: false)
     sqlite3_exec(
       connection?.sqlite!,
       "ALTER TABLE mygame__sample__monster_v1_1 RENAME TO mygame__samplev2__monster_v1_1", nil, nil,

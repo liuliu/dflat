@@ -51,7 +51,7 @@ class ObjectRepositoryTests: XCTestCase {
     guard
       let reader = SQLiteConnection(
         filePath: NSTemporaryDirectory().appending("\(UUID().uuidString).db"),
-        createIfMissing: false, readOnly: false)
+        createIfMissing: false)
     else { return }
     let retMonster1 = objectRepository.object(
       reader, ofType: MyGame.Sample.Monster.self, for: .rowid(1))
@@ -111,7 +111,7 @@ class ObjectRepositoryTests: XCTestCase {
     guard
       let reader = SQLiteConnection(
         filePath: NSTemporaryDirectory().appending("\(UUID().uuidString).db"),
-        createIfMissing: false, readOnly: false)
+        createIfMissing: false)
     else { return }
     let retMonster1 = objectRepository.object(
       reader, ofType: MyGame.Sample.Monster.self, for: .rowid(1))
